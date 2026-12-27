@@ -27,6 +27,7 @@ button:hover { background: #eae4df; }
 .button:hover { background: #6b4019; }
 .hero { padding: 72px var(--side) 0; }
 .hero p { font-size: clamp(1.2rem, 2.6vw, 1.6rem); max-width: 30ch; margin: 16px 0 28px; text-wrap: balance; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 .stage { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 32px); margin-top: 56px; padding: 48px 16px 0; background: var(--tile); border-radius: 28px; overflow: hidden; height: clamp(340px, 62vw, 560px); }
 .phone { width: 270px; flex: none; padding: 8px; background: var(--ink); border-radius: 40px; box-shadow: 0 24px 40px -20px rgb(46 32 25 / .45); }
 .phone img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 32px; background: #fff; }
@@ -72,7 +73,10 @@ footer { padding: 48px var(--side); font-size: .85rem; color: var(--soft); displ
 <header class="hero">
   <h1>Walnote</h1>
   <p><span lang="en">Know what you can spend today. A budgeting app made for students.</span><span lang="zh">今天还能花多少，打开就知道。给学生用的记账 app。</span></p>
-  <a class="button" href="#get"><span lang="en">Get it for Android</span><span lang="zh">下载安卓版</span></a>
+  <div class="buttons">
+    <a class="button" href="#get"><span lang="en">Get it for Android</span><span lang="zh">下载安卓版</span></a>
+    <a class="button" href="app/"><span lang="en">Open on iPhone</span><span lang="zh">iPhone 网页版</span></a>
+  </div>
   <div class="stage">
     <div class="phone"><img src="en-budget.jpg" data-shot="budget" alt="Budget screen with a spending chart"></div>
     <div class="phone"><img src="en-home.jpg" data-shot="home" alt="Home screen showing what is left to spend today"></div>
