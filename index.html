@@ -1,20 +1,161 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Walnote</title>
+<title>Walnote · Budgeting for students</title>
+<meta name="description" content="Walnote is a budgeting app for students: record spending, see what you can spend today, save into jars, split bills and scan receipts.">
+<link rel="icon" href="icon.png">
 <style>
-body { max-width: 42rem; margin: 0 auto; padding: 24px; font: 16px/1.6 system-ui, sans-serif; color: #2b1d14; background: #fbf8f5; }
-a { color: #84501f; }
-h1 { font-size: 2rem; line-height: 1.25; }
-h2 { font-size: 1.25rem; line-height: 1.35; margin-top: 2rem; }
-img { width: 72px; height: 72px; border-radius: 18px; }
-p { white-space: pre-line; }
+:root { --ink: #1f1712; --soft: #6a5d54; --tile: #f5f2ef; --dark: #2e2019; --brand: #84501f; --peach: #e3a56f; --side: max(20px, (100% - 1080px) / 2); }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; }
+body { font: 17px/1.55 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; color: var(--ink); background: #fff; }
+::selection { background: var(--peach); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+[data-lang="en"] [lang="zh"], [data-lang="zh"] [lang="en"] { display: none !important; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -.025em; text-wrap: balance; font-weight: 700; }
+h1 { font-size: clamp(3.5rem, 12vw, 6rem); }
+h2 { font-size: clamp(1.9rem, 5vw, 3rem); }
+h3 { font-size: clamp(1.6rem, 3.4vw, 2.25rem); }
+a { color: var(--brand); text-underline-offset: 3px; }
+nav { position: sticky; top: 0; z-index: 2; display: flex; gap: 20px; align-items: center; padding: 8px var(--side); background: #fff; border-bottom: 1px solid #e8e2dd; font-size: .9rem; }
+nav a { color: var(--ink); text-decoration: none; padding: 8px 0; }
+nav .name { font-weight: 700; margin-right: auto; }
+button { font: inherit; cursor: pointer; border: 0; background: var(--tile); color: var(--ink); border-radius: 999px; min-height: 40px; min-width: 44px; padding: 0 14px; }
+button:hover { background: #eae4df; }
+.button { display: inline-block; padding: 12px 24px; border-radius: 999px; background: var(--brand); color: #fff; font-weight: 600; text-decoration: none; }
+.button:hover { background: #6b4019; }
+.hero { padding: 72px var(--side) 0; }
+.hero p { font-size: clamp(1.2rem, 2.6vw, 1.6rem); max-width: 30ch; margin: 16px 0 28px; text-wrap: balance; }
+.stage { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 32px); margin-top: 56px; padding: 48px 16px 0; background: var(--tile); border-radius: 28px; overflow: hidden; height: clamp(340px, 62vw, 560px); }
+.phone { width: 270px; flex: none; padding: 8px; background: var(--ink); border-radius: 40px; box-shadow: 0 24px 40px -20px rgb(46 32 25 / .45); }
+.phone img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; border-radius: 32px; background: #fff; }
+.stage .phone { width: clamp(150px, 27vw, 280px); align-self: flex-start; animation: rise 1s cubic-bezier(.16, 1, .3, 1) both; }
+.stage .phone:nth-child(2) { width: clamp(180px, 31vw, 320px); }
+.stage .phone:not(:nth-child(2)) { margin-top: 48px; animation-delay: .12s; }
+[data-lang="zh"] .hero p { max-width: 36em; }
+@keyframes rise { from { transform: translateY(60px); } }
+section { padding-top: 112px; }
+section > h2 { padding: 0 var(--side); }
+.row { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 32px var(--side) 8px; scroll-padding-inline: var(--side); scrollbar-width: none; }
+.card { flex: 0 0 min(380px, 84vw); height: 620px; scroll-snap-align: start; background: var(--tile); border-radius: 28px; padding: 32px 28px 0; display: flex; flex-direction: column; align-items: center; overflow: hidden; }
+.card > div:first-child { align-self: stretch; }
+.card p { color: var(--soft); margin-top: 10px; }
+.card .phone { margin-top: 32px; }
+.card.dark { background: var(--dark); color: #fff; }
+.card.dark p { color: #d9c9bc; }
+.card.dark .phone { background: #6a5142; }
+.arrows { display: flex; justify-content: flex-end; gap: 10px; padding: 8px var(--side) 0; }
+.arrows button { font-size: 1.3rem; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); gap: 20px; padding: 32px var(--side) 0; }
+.tile { background: var(--tile); border-radius: 28px; padding: 36px 32px; }
+.tile p { color: var(--soft); margin-top: 12px; max-width: 46ch; }
+.get { margin: 112px var(--side) 0; padding: 72px 24px; border-radius: 28px; background: var(--dark); color: #fff; text-align: center; }
+.get p { color: #d9c9bc; margin: 14px auto 28px; max-width: 44ch; }
+.get .button { background: var(--peach); color: var(--ink); }
+.get :focus-visible { outline-color: var(--peach); }
+footer { padding: 48px var(--side); font-size: .85rem; color: var(--soft); display: flex; flex-wrap: wrap; gap: 8px 24px; }
+@media (max-width: 560px) { nav .hide { display: none; } .stage .phone:not(:nth-child(2)) { display: none; } .stage .phone:nth-child(2) { width: 260px; } .stage { height: 440px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .stage .phone { animation: none; } }
 </style>
-<img src="icon.png" alt="">
-<h1>Walnote</h1>
-<p>Walnote is a budgeting app for students: record spending in seconds, see what you can spend today, save into jars, split bills and scan receipts. Signing in lets you back up your data to the cloud and use the AI features.</p>
-<p>Walnote 是给学生用的记账 app：几秒记一笔，知道今天还能花多少，还有存钱罐、分账和扫收据。登录后可以云备份和使用 AI 功能。</p>
-<p><a href="privacy.html">Privacy policy · 隐私政策 · Dasar privasi</a></p>
-<p>Walnote Studio · <a href="mailto:jeanwen2307@gmail.com">jeanwen2307@gmail.com</a></p>
+
+<nav>
+  <a class="name" href="#top">Walnote</a>
+  <a class="hide" href="#look"><span lang="en">Features</span><span lang="zh">功能</span></a>
+  <a class="hide" href="#data"><span lang="en">Your data</span><span lang="zh">你的数据</span></a>
+  <a href="#get"><span lang="en">Download</span><span lang="zh">下载</span></a>
+  <button type="button" id="lang"><span lang="en">中文</span><span lang="zh">EN</span></button>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <h1>Walnote</h1>
+  <p><span lang="en">Know what you can spend today. A budgeting app made for students.</span><span lang="zh">今天还能花多少，打开就知道。给学生用的记账 app。</span></p>
+  <a class="button" href="#get"><span lang="en">Get it for Android</span><span lang="zh">下载安卓版</span></a>
+  <div class="stage">
+    <div class="phone"><img src="en-budget.jpg" data-shot="budget" alt="Budget screen with a spending chart"></div>
+    <div class="phone"><img src="en-home.jpg" data-shot="home" alt="Home screen showing what is left to spend today"></div>
+    <div class="phone"><img src="en-jars.jpg" data-shot="jars" alt="Savings jars screen"></div>
+  </div>
+</header>
+
+<section id="look">
+  <h2><span lang="en">A closer look.</span><span lang="zh">走近看看。</span></h2>
+  <div class="row">
+    <article class="card dark"><div>
+      <h3><span lang="en">Today, in one number.</span><span lang="zh">今天，就看一个数。</span></h3>
+      <p><span lang="en">Your daily food limit adjusts to what you have already spent.</span><span lang="zh">每日餐饮额度会跟着你花掉的钱调整。</span></p>
+    </div><div class="phone"><img src="en-home.jpg" data-shot="home" alt="Home screen"></div></article>
+    <article class="card"><div>
+      <h3><span lang="en">See where it goes.</span><span lang="zh">钱去哪了，一眼看清。</span></h3>
+      <p><span lang="en">Budgets by category, with a chart for every month.</span><span lang="zh">分类预算，每个月一张图。</span></p>
+    </div><div class="phone"><img src="en-budget.jpg" data-shot="budget" alt="Budget screen"></div></article>
+    <article class="card"><div>
+      <h3><span lang="en">Fill a jar.</span><span lang="zh">一罐一罐存起来。</span></h3>
+      <p><span lang="en">Set a goal for the laptop or the trip and watch the level rise.</span><span lang="zh">给电脑、给旅行定个目标，看着它慢慢装满。</span></p>
+    </div><div class="phone"><img src="en-jars.jpg" data-shot="jars" alt="Jars screen"></div></article>
+    <article class="card"><div>
+      <h3><span lang="en">Every ringgit, kept.</span><span lang="zh">每一笔都找得到。</span></h3>
+      <p><span lang="en">Search your records, tag how you paid, and see who still owes you.</span><span lang="zh">搜记录、标付款方式，谁还没还钱也看得到。</span></p>
+    </div><div class="phone"><img src="en-records.jpg" data-shot="records" alt="Records screen"></div></article>
+  </div>
+  <div class="arrows">
+    <button type="button" data-step="-1" aria-label="Previous">‹</button>
+    <button type="button" data-step="1" aria-label="Next">›</button>
+  </div>
+</section>
+
+<section>
+  <h2><span lang="en">Less typing. Fewer awkward reminders.</span><span lang="zh">少打字，也少开口追账。</span></h2>
+  <div class="tiles">
+    <div class="tile">
+      <h3><span lang="en">Scan the receipt.</span><span lang="zh">扫一下收据。</span></h3>
+      <p><span lang="en">AI reads the amount and items for you to check. Needs sign-in and internet, with a daily limit.</span><span lang="zh">AI 帮你读出金额和项目，你核对一下就好。需要登录和网络，每天有次数上限。</span></p>
+    </div>
+    <div class="tile">
+      <h3><span lang="en">Split the bill.</span><span lang="zh">分账算清楚。</span></h3>
+      <p><span lang="en">Split evenly, or by item from a scanned receipt, then tick off each friend as they pay you back.</span><span lang="zh">平均分，扫过收据的还能按项目分；朋友给了钱就打个勾。</span></p>
+    </div>
+  </div>
+</section>
+
+<section id="data">
+  <h2><span lang="en">Your money is your business.</span><span lang="zh">你的账，你说了算。</span></h2>
+  <div class="tiles">
+    <div class="tile">
+      <h3><span lang="en">Stored on your phone.</span><span lang="zh">记录存在手机里。</span></h3>
+      <p><span lang="en">You can record and budget without an account.</span><span lang="zh">不注册账号也能记账和做预算。</span></p>
+    </div>
+    <div class="tile">
+      <h3><span lang="en">Backed up when you choose.</span><span lang="zh">要备份时才上传。</span></h3>
+      <p><span lang="en">Sign in to keep a cloud copy, and delete your account whenever you like. <a href="privacy.html">Read the privacy policy</a>.</span><span lang="zh">登录后可以云备份，也可以随时删除账号。<a href="privacy.html">看隐私政策</a>。</span></p>
+    </div>
+  </div>
+</section>
+
+<div class="get" id="get">
+  <h2><span lang="en">Get Walnote.</span><span lang="zh">下载 Walnote。</span></h2>
+  <p><span lang="en">For Android phones. There is no iPhone version to download yet.</span><span lang="zh">适用于安卓手机。iPhone 版暂时还不能下载。</span></p>
+  <a class="button" href="download.html"><span lang="en">Download for Android</span><span lang="zh">下载安卓版</span></a>
+</div>
+</main>
+
+<footer>
+  <span>Walnote Studio</span>
+  <a href="mailto:jeanwen2307@gmail.com">jeanwen2307@gmail.com</a>
+  <a href="privacy.html">Privacy policy · 隐私政策 · Dasar privasi</a>
+  <span><span lang="en">Screens show made-up sample data.</span><span lang="zh">画面里是虚构的示例数据。</span></span>
+</footer>
+
+<script>
+const root = document.documentElement;
+const show = (lang) => {
+  root.lang = root.dataset.lang = lang;
+  for (const img of document.querySelectorAll('[data-shot]')) img.src = `${lang}-${img.dataset.shot}.jpg`;
+};
+show(new URLSearchParams(location.search).get('lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en'));
+document.getElementById('lang').onclick = () => show(root.dataset.lang === 'en' ? 'zh' : 'en');
+const row = document.querySelector('.row');
+for (const b of document.querySelectorAll('[data-step]')) b.onclick = () => row.scrollBy({ left: b.dataset.step * 400, behavior: 'smooth' });
+</script>
 </html>
