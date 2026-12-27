@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Walnote email verification</title>
+<style>
+body { max-width: 42rem; margin: 0 auto; padding: 24px; font: 16px/1.6 system-ui, sans-serif; color: #2b1d14; background: #fbf8f5; }
+a { color: #84501f; }
+h1 { font-size: 2rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; line-height: 1.35; margin-top: 2rem; }
+img { width: 72px; height: 72px; border-radius: 18px; }
+p { white-space: pre-line; }
+.button { display: inline-block; padding: 14px 22px; border-radius: 14px; background: #84501f; color: #fff; font-weight: 600; text-decoration: none; }
+</style>
+<meta name="robots" content="noindex">
+<img src="icon.png" alt="">
+<h1 id="title">验证成功 · Email verified</h1>
+<p id="text">可以返回 Walnote app 登录了。
+You can go back to the Walnote app and sign in.</p>
+<script>
+if ((location.hash + location.search).includes('error')) {
+  document.getElementById('title').textContent = '链接已失效 · Link expired';
+  document.getElementById('text').textContent = '请回 app 重新发送验证信；如果已经验证过，直接登录。\nGo back to the app to resend the email, or just sign in if you already verified.';
+}
+history.replaceState(null, '', location.pathname);
+</script>
+</html>
