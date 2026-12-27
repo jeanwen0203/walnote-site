@@ -53,6 +53,7 @@ section > h2 { padding: 0 var(--side); }
 .get { margin: 112px var(--side) 0; padding: 72px 24px; border-radius: 28px; background: var(--dark); color: #fff; text-align: center; }
 .get p { color: #d9c9bc; margin: 14px auto 28px; max-width: 44ch; }
 .get .button { background: var(--peach); color: var(--ink); }
+.get .button { margin: 6px; }
 .get :focus-visible { outline-color: var(--peach); }
 footer { padding: 48px var(--side); font-size: .85rem; color: var(--soft); display: flex; flex-wrap: wrap; gap: 8px 24px; }
 @media (max-width: 560px) { nav .hide { display: none; } .stage .phone:not(:nth-child(2)) { display: none; } .stage .phone:nth-child(2) { width: 260px; } .stage { height: 440px; } }
@@ -135,8 +136,9 @@ footer { padding: 48px var(--side); font-size: .85rem; color: var(--soft); displ
 
 <div class="get" id="get">
   <h2><span lang="en">Get Walnote.</span><span lang="zh">下载 Walnote。</span></h2>
-  <p><span lang="en">For Android phones. There is no iPhone version to download yet.</span><span lang="zh">适用于安卓手机。iPhone 版暂时还不能下载。</span></p>
+  <p><span lang="en">Android has an app to download. On iPhone, open the web version in Safari, tap Share, then Add to Home Screen.</span><span lang="zh">安卓可以下载 app。iPhone 用 Safari 打开网页版，点“分享”，再选“添加到主屏幕”。</span></p>
   <a class="button" href="download.html"><span lang="en">Download for Android</span><span lang="zh">下载安卓版</span></a>
+  <a class="button" href="app/"><span lang="en">Open on iPhone</span><span lang="zh">iPhone 网页版</span></a>
 </div>
 </main>
 
