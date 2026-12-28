@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reset your Walnote password</title>
+<style>
+body { max-width: 42rem; margin: 0 auto; padding: 24px; font: 16px/1.6 system-ui, sans-serif; color: #2b1d14; background: #fbf8f5; }
+a { color: #84501f; }
+h1 { font-size: 2rem; line-height: 1.25; }
+h2 { font-size: 1.25rem; line-height: 1.35; margin-top: 2rem; }
+img { width: 72px; height: 72px; border-radius: 18px; }
+p { white-space: pre-line; }
+.button { display: inline-block; padding: 14px 22px; border-radius: 14px; background: #84501f; color: #fff; font-weight: 600; text-decoration: none; }
+</style>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://diklexwndqvgboygzirs.supabase.co; base-uri 'none'; form-action 'none'">
+<style>label, input, button { display: block; box-sizing: border-box; width: 100%; font: inherit; } input { padding: 12px; margin: 4px 0 16px; border: 1px solid #b9a99c; border-radius: 14px; } button { border: 0; cursor: pointer; }</style>
+<img src="icon.png" alt="">
+<h1>重设密码 · Reset password</h1>
+<form id="form" hidden>
+<label>新密码（至少 8 位）· New password<input id="a" type="password" minlength="8" autocomplete="new-password" required></label>
+<label>再输一次 · Repeat it<input id="b" type="password" minlength="8" autocomplete="new-password" required></label>
+<button class="button" id="go">保存 · Save</button>
+</form>
+<p id="text" role="status"></p>
+<script>
+const token = new URLSearchParams(location.hash.slice(1));
+history.replaceState(null, '', location.pathname);
+const $ = (id) => document.getElementById(id);
+const say = (s) => ($('text').textContent = s);
+const call = (method, path, body) => fetch("https://diklexwndqvgboygzirs.supabase.co" + '/auth/v1/' + path, {
+  method,
+  headers: { apikey: "sb_publishable_hdWvJkuIDH3zI45L5ccs0A_cZTa5C8w", authorization: 'Bearer ' + token.get('access_token'), 'content-type': 'application/json' },
+  body: body && JSON.stringify(body),
+});
+if (token.get('type') === 'recovery' && token.get('access_token')) $('form').hidden = false;
+else say('链接已失效，请回 app 再按一次“忘记密码”。\nThis link has expired. Tap "Forgot password" in the app again.');
+$('form').onsubmit = async (e) => {
+  e.preventDefault();
+  if ($('a').value !== $('b').value) return say('两次密码不一样 · The passwords do not match');
+  $('go').disabled = true;
+  try {
+    const res = await call('PUT', 'user', { password: $('a').value });
+    if (!res.ok) {
+      const reply = await res.json().catch(() => ({}));
+      throw new Error(reply.msg || reply.message || res.status);
+    }
+    // 改完密码，所有设备上的旧登录一起退掉
+    await call('POST', 'logout').catch(() => {});
+    $('form').hidden = true;
+    say('密码改好了，回 app 用新密码登录。\nPassword changed. Sign in to the app with the new one.');
+  } catch (err) {
+    $('go').disabled = false;
+    say('没有改成 · Could not change it: ' + err.message);
+  }
+};
+</script>
+</html>
